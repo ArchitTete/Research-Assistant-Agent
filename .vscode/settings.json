@@ -1,0 +1,12 @@
+{
+  "python.analysis.extraPaths": [
+    "./backend",
+    "./streamlit_app"
+  ],
+  "python.autoComplete.extraPaths": [
+    "./backend",
+    "./streamlit_app"
+  ],
+  "css.lint.unknownAtRules": "ignore",
+  "scss.lint.unknownAtRules": "ignore"
+}

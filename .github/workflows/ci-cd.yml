@@ -1,0 +1,81 @@
+name: CI/CD Pipeline - Multi-Step Research Assistant Agent
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  backend-test:
+    name: Backend Lint & Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Backend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r research-assistant-agent/backend/requirements.txt
+          pip install ruff pytest httpx
+
+      - name: Lint Code with Ruff
+        run: |
+          ruff check research-assistant-agent/backend/app
+
+      - name: Run Backend Pytest Suite
+        env:
+          OPENAI_API_KEY: mock_key_for_ci
+          TAVILY_API_KEY: mock_key_for_ci
+        run: |
+          cd research-assistant-agent/backend
+          pytest tests/ -v
+
+  frontend-build:
+    name: Frontend Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: research-assistant-agent/frontend/package.json
+
+      - name: Install Frontend Dependencies
+        run: |
+          cd research-assistant-agent/frontend
+          npm ci || npm install
+
+      - name: Build React Application
+        run: |
+          cd research-assistant-agent/frontend
+          npm run build
+
+  docker-build:
+    name: Docker Container Sanity Build
+    runs-on: ubuntu-latest
+    needs: [backend-test, frontend-build]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Backend Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./research-assistant-agent/backend
+          push: false
+          tags: research-backend:latest

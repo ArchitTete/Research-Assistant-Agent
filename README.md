@@ -1,22 +1,35 @@
-# Production-Grade Multi-Step AI Research Assistant Agent
+# 🧠 Production-Grade Multi-Step AI Research Assistant Agent
 
-[![CI/CD Pipeline](https://github.com/your-username/research-assistant-agent/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/your-username/research-assistant-agent/actions)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-ArchitTete%2FResearch--Assistant--Agent-181717?logo=github)](https://github.com/ArchitTete/Research-Assistant-Agent)
+[![Streamlit Cloud App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688?logo=fastapi)](https://fastapi.tiangolo.com)
 [![LangGraph](https://img.shields.io/badge/LangGraph-State_Machine-blue)](https://langchain-ai.github.io/langgraph/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://react.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?logo=tailwindcss)](https://tailwindcss.com)
 
-A production-grade, state-of-the-art **Multi-Step AI Research Assistant Agent** repository designed for comprehensive web research, synthesis, and quality evaluation. The system integrates **LangGraph** multi-agent state graph orchestration, fast **Tavily Search API** execution, **OpenAI GPT-4o / GPT-4o-mini** models, a high-performance **FastAPI** backend with real-time WebSocket state streaming, **MLOps telemetry** (LangSmith + MLflow + Structlog), a modern **React 18 + Tailwind CSS** frontend, a single-command **Streamlit** deployment wrapper, and Docker containerization.
+A production-grade, state-of-the-art **Multi-Step AI Research Assistant Agent** system built for autonomous web research, content synthesis, and quality evaluation. The platform integrates **LangGraph** multi-agent state graph orchestration, fast **Tavily Search API** execution, **OpenAI GPT-4o / GPT-4o-mini** models, a high-performance **FastAPI** backend with real-time WebSocket state streaming, **MLOps telemetry** (LangSmith + MLflow + Structlog), a modern **React 18 + Tailwind CSS** frontend, and a **Streamlit** dashboard wrapper ready for instant cloud deployment.
 
 ---
 
-## 🌟 System Architecture
+## 🌟 Key Features
+
+- **🤖 LangGraph State Machine Orchestration**: Multi-agent cycle loops through Planner, Query Generator, Tavily Search Executor, Source Distiller, Synthesizer, and Evaluator nodes.
+- **🌐 Real-Time Web Research**: Fetches live facts and articles using Tavily Search API with fallback support.
+- **⚡ Dual Web Interfaces**:
+  - **Streamlit Interactive App**: Instant deployment wrapper with sidebar controls, telemetry cards, and system architecture visualization.
+  - **React 18 + Tailwind UI**: Modern dashboard styled with glassmorphism, WebSocket streaming console, and markdown report rendering.
+- **📈 MLOps & Telemetry**: Integrated token tracking, cost calculations, latency metrics, LangSmith tracing, and MLflow metric logs.
+- **🛡️ Built-in Offline Fallback Mode**: Graceful mock research mode when API keys are unconfigured or credit limits are reached.
+
+---
+
+## 🏗️ System Architecture
 
 ```text
 ┌───────────────────────────┐      ┌───────────────────────────┐      ┌───────────────────────────┐
 │     User Research Topic   │ ───► │  Planner Node (GPT-4o)    │ ───► │ Search Query Gen (4o-mini)│
 └───────────────────────────┘      └───────────────────────────┘      └───────────────────────────┘
-                                                                                    │
+                                                                                     │
 ┌───────────────────────────┐      ┌───────────────────────────┐                    ▼
 │ Synthesized Markdown Paper│ ◄─── │ Synthesizer Node (GPT-4o) │ ◄─── ┌───────────────────────────┐
 └───────────────────────────┘      └───────────────────────────┘      │  Tavily Search Executor   │
@@ -32,87 +45,91 @@ A production-grade, state-of-the-art **Multi-Step AI Research Assistant Agent** 
 ## 🛠️ Tech Stack
 
 - **Agent Orchestration**: LangGraph, LangChain (`langchain-openai`, `langchain-community`)
-- **Web Search Engine**: Tavily Search API
-- **LLM Engine**: OpenAI API (`gpt-4o` for Planner, Synthesizer & Evaluator; `gpt-4o-mini` for Search Queries & Distillation)
+- **Search Engine**: Tavily Search API
+- **LLM Models**: OpenAI API (`gpt-4o` & `gpt-4o-mini`)
 - **Backend API**: FastAPI, Uvicorn, WebSockets, AsyncIO, Pydantic v2
 - **Frontend App**: React 18, Vite, Tailwind CSS, Lucide Icons, Marked
-- **Deployment & Demo**: Streamlit Wrapper (`streamlit_app/app.py`)
-- **MLOps & Observability**: LangSmith tracing, Structlog JSON logging, MLflow metric tracking, Prometheus counters
-- **CI/CD & Containers**: Docker, Docker Compose, GitHub Actions workflow
+- **Streamlit Dashboard**: Streamlit 1.32+ (`streamlit_app/app.py` & `streamlit_app.py`)
+- **MLOps & Observability**: LangSmith tracing, Structlog JSON logging, MLflow tracking, Prometheus metrics
+- **Containerization**: Docker, Docker Compose, GitHub Actions workflow
 
 ---
 
 ## 🚀 Quick Start Guide
 
-### Option A: Docker Compose Deployment (Recommended)
-
-Run the entire microservice stack (Backend, React Frontend, Streamlit App, MLflow server) with a single command:
-
+### 1. Clone the Repository
 ```bash
-# 1. Clone & enter repository
-git clone https://github.com/your-username/research-assistant-agent.git
-cd research-assistant-agent
+git clone https://github.com/ArchitTete/Research-Assistant-Agent.git
+cd Research-Assistant-Agent
+```
 
-# 2. Configure environment variables
-cp .env.example .env
-# Edit .env and supply your OPENAI_API_KEY and TAVILY_API_KEY
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and add your API keys:
+```env
+OPENAI_API_KEY=sk-...
+TAVILY_API_KEY=tvly-...
 
-# 3. Launch with Docker Compose
+BACKEND_HOST=127.0.0.1
+BACKEND_PORT=8888
+```
+
+---
+
+### 3. Running Options
+
+#### Option A: Run Streamlit Dashboard (Recommended for Quick Demo)
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app/app.py
+```
+Open **[http://localhost:8501](http://localhost:8501)** in your browser.
+
+---
+
+#### Option B: Run FastAPI Backend + React Frontend
+
+1. **Start Backend**:
+   ```bash
+   cd backend
+   pip install -r requirements.txt
+   python -m uvicorn app.main:app --host 127.0.0.1 --port 8888 --reload
+   ```
+
+2. **Start React Frontend**:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Open **[http://localhost:3000](http://localhost:3000)** (or `http://localhost:5173`) in your browser.
+
+---
+
+#### Option C: Docker Compose Deployment
+```bash
 docker compose up --build
 ```
 
-Access the interfaces:
-- **React Frontend**: [http://localhost:5173](http://localhost:5173)
-- **FastAPI Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **Streamlit Dashboard**: [http://localhost:8501](http://localhost:8501)
-- **MLflow Server**: [http://localhost:5000](http://localhost:5000)
+---
+
+## ☁️ Deploying on Streamlit Community Cloud
+
+1. Go to **[share.streamlit.io](https://share.streamlit.io)** and log in with your GitHub account.
+2. Click **New app** and select:
+   - **Repository**: `ArchitTete/Research-Assistant-Agent`
+   - **Branch**: `main`
+   - **Main file path**: `streamlit_app/app.py` (or `streamlit_app.py`)
+3. (Optional) In **Advanced settings** -> **Secrets**, add your `OPENAI_API_KEY` and `TAVILY_API_KEY`.
+4. Click **Deploy!**
 
 ---
 
-### Option B: Local Python & React Setup
+## 🧪 Running Unit & Integration Tests
 
-#### 1. Backend Setup (FastAPI & LangGraph)
+Execute backend test suite with pytest:
 ```bash
 cd backend
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-
-# Run FastAPI server
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-#### 2. Frontend Setup (React + Vite)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
----
-
-### Option C: Instant Streamlit Demo
-
-To run the Streamlit interactive dashboard directly:
-```bash
-cd research-assistant-agent
-pip install -r backend/requirements.txt streamlit requests
-streamlit run streamlit_app/app.py
-```
-
----
-
-## 🧪 Running Tests
-
-Execute backend unit and integration tests with pytest:
-```bash
-cd backend
-pytest tests/ -v
+python -m pytest
 ```
 
 ---
@@ -125,15 +142,6 @@ pytest tests/ -v
 | `POST` | `/api/v1/research` | Submit a research task (`topic`, `depth`) |
 | `GET` | `/api/v1/research/{task_id}` | Retrieve complete task state, report, and sources |
 | `WS` | `/api/v1/ws/research` | Real-time WebSocket streaming of graph execution state |
-
----
-
-## 📈 MLOps & Telemetry Tracking
-
-The system tracks telemetry metrics for every execution step:
-1. **LangSmith Tracing**: Set `LANGCHAIN_TRACING_V2=true` and `LANGCHAIN_API_KEY` in `.env` to record full prompt-completion traces.
-2. **MLflow Experiments**: Automatically records total token counts, prompt vs completion breakdown, estimated cost in USD, and quality evaluation scores.
-3. **Structlog**: Formats logs as JSON structured records in production.
 
 ---
 
